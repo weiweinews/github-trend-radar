@@ -6,6 +6,18 @@ Windows 离线桌面工具：抓取 GitHub 热门仓库，按**近 7/30 天新�
 - **单文件 exe**：PyInstaller 打包后内嵌 Python 运行时与依赖，最终用户无需安装 Python 或任何库。
 - **本机已实测**：核心逻辑 67 项自测通过、GUI 真实启动与交互验证通过、真实 GitHub API 抓取/全站搜索与限流冷却验证通过。
 
+## 直接下载使用（无需 Python）
+
+仓库已附带打包好的单文件 exe，放在 [`dist/github-trend-radar.exe`](dist/github-trend-radar.exe)。
+
+1. 点击上面的链接（或在仓库 `dist/` 目录里）下载 `github-trend-radar.exe`
+2. 放到任意目录，双击运行（**无需安装 Python 或任何依赖**）
+3. 首次运行会在 exe 同目录生成 `config.json` 等文件；到「配置」页填入你的 GitHub Token 即可使用升星统计功能
+
+> 可执行文件约 19 MB，Windows 10/11 64 位。若被杀毒软件误报，属 PyInstaller 打包程序的常见问题，可加入白名单。想自己从源码打包见第 3 节。
+
+其他语言：[English README](README_EN.md)
+
 ---
 
 ## 1. 目录结构
@@ -170,3 +182,13 @@ pyinstaller --noconfirm --onefile --windowed ^
 > **托盘实现说明**：曾用纯 ctypes 调 `Shell_NotifyIcon` 实现托盘，但 Win32 从消息泵回调 ctypes 函数时 Python 线程状态未绑定，双击托盘会触发 `Fatal Python error: PyEval_RestoreThread ... GIL is released` 导致进程崩溃（已实测复现并定位）。现改用 `pystray`，它在独立线程正确管理 GIL 与消息循环，双击恢复/右键菜单稳定可靠；代价是新增 `pystray` + `Pillow` 两个依赖，均已打进 exe，最终用户无需额外安装。
 
 > **"60 个失败"问题说明（2026-12-04 修复）**：早期版本统计新增 star 用旧接口 `GET /stargazers` + `star+json`，该接口自 2026 年 7 月起被 GitHub 限制为仅仓库管理员/协作者可用，普通 Token 访问返回 `403 Resource not accessible by personal access token`（配额充足也会拒绝）。原代码只对 401 中断、其余错误继续，于是 60 个仓库全部 403 → 显示"60 个失败"。现改用官方替代端点 `/stargazers/history`（返回按周分组的每日新增 star，普通 Token 可读），并把 401/403 权限错误改为立即中止整批。实测：真实 Token 下 `stargazers/history` 返回 200，完整抓取 5 个仓库 0 失败、新增 star 数值正确。
+
+## 7. 授权
+
+本项目采用 **Apache License 2.0** 授权，详见 [LICENSE](LICENSE)。
+
+Copyright 2026 weiweinews
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this project except in compliance with the License. You may obtain a copy of the License at <http://www.apache.org/licenses/LICENSE-2.0>. Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the [LICENSE](LICENSE) for the specific language governing permissions and limitations.
+
+第三方依赖：`pystray`（MIT）、`Pillow`（HPND），各自遵循其原始许可证。

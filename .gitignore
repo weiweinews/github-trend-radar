@@ -6,9 +6,10 @@ config.json
 repos.json
 rules.json
 
-# PyInstaller 构建产物
+# PyInstaller 构建产物（dist 整体忽略，仅放行可下载的成品 exe）
 build/
-dist/
+dist/*
+!dist/github-trend-radar.exe
 
 # Python 缓存
 __pycache__/
