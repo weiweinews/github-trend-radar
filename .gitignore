@@ -1,0 +1,21 @@
+# 本地运行配置（含 GitHub Token，严禁提交）
+config.json
+**/config.json
+
+# 运行产生的数据
+repos.json
+rules.json
+
+# PyInstaller 构建产物
+build/
+dist/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 编辑器 / 系统文件
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
